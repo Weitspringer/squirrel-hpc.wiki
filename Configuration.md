@@ -48,4 +48,6 @@ Configures local paths. `viz_path` is the directory where Squirrel visualization
 [local]
 viz_path = viz
 schedule = schedule.csv
+; Comment out sinfo_json if you have access to `sinfo --json`
+sinfo_json = simulation/data/multi-node-cluster.json
 ```
