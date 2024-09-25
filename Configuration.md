@@ -1,4 +1,4 @@
-# Squirrel Configuration
+# Squirrel 🐿️
 To create the configuration, copy `config/squirrel_template.ini` and paste it as `squirrel.ini` in the same directory.
 Some values are set by default, but you must adjust `squirrel.ini` to have a working configuration.
 
@@ -51,11 +51,11 @@ schedule = schedule.csv
 sinfo_json = src/sim/data/multi-node-cluster.json
 ```
 
-# Cluster
+# Slurm Cluster 🖥️
 To create the configuration, copy `config/cluster_info_template.ini`and paste it as `cluster_info.ini` in the same directory.
 The default values are for the simulations. You can adjust `cluster_info.ini` at will, depending on your needs.
 
-## Add Cluster Information
+## Add Node Information
 The `nodes` section contains all node-related information.
 
 Subsections for Specific Nodes:
@@ -68,3 +68,7 @@ TDP = 180
 [nodes.g1.gpus]
 TDP = 400
 ```
+
+> [!TIP]
+> Slurm's `sinfo --json` command provides you with a JSON output where you can see the hostname of each node.
+> See [documentation](https://slurm.schedmd.com/sinfo.html)
