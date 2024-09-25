@@ -159,5 +159,10 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
   json_time_format = "2006-01-02T15:04:05Z07:00"
 ```
 
+## Load data portal downloads
+Electricity Maps also provides hourly data from previous years for free. Their [data portal](https://www.electricitymaps.com/data-portal) contains data for all available energy zones.
+
+Once you downloaded the data, you can use the `python -m cli electricitymaps ingest-history` command of Squirrel's Typer interface to load the data into InfluxDB.
+
 # Forecast GCI data
 Busy squirrels will add more information here soon 🚧
