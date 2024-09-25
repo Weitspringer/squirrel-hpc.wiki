@@ -1,3 +1,3 @@
-Welcome to the squirrel wiki!
+Welcome to the Squirrel wiki!
 
-Squirrel makes running Slurm batch jobs carbon-aware.
+Squirrel is a carbon-aware batch job scheduler extension for Slurm.
