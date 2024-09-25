@@ -1,11 +1,10 @@
-# Create Configuration
-To create the configuration, copy the `squirrel_template.ini` file and paste it as `squirrel.ini` in the same directory.
-
-# Modify Configuration
+# Squirrel Configuration
+To create the configuration, copy `config/squirrel_template.ini` and paste it as `squirrel.ini` in the same directory.
 Some values are set by default, but you must adjust `squirrel.ini` to have a working configuration.
 
 ## InfluxDB
 Configures the connection to InfluxDB.
+
 ```ini
 [influxdb]
 url = <host>
@@ -49,5 +48,23 @@ Configures local paths. `viz_path` is the directory where Squirrel visualization
 viz_path = viz
 schedule = schedule.csv
 ; Comment out sinfo_json if you have access to `sinfo --json`
-sinfo_json = simulation/data/multi-node-cluster.json
+sinfo_json = src/sim/data/multi-node-cluster.json
+```
+
+# Cluster
+To create the configuration, copy `config/cluster_info_template.ini`and paste it as `cluster_info.ini` in the same directory.
+The default values are for the simulations. You can adjust `cluster_info.ini` at will, depending on your needs.
+
+## Add Cluster Information
+The `nodes` section contains all node-related information.
+
+Subsections for Specific Nodes:
+* Each node is identified by its hostname (e.g., c1, c12, c2, g1), which are used as subsections of `nodes` (e.g., `nodes.c1`).
+* Each node has subsections `gpus` and 'cpus` for GPU and CPU details. So far, we support the specification of CPU and GPU TDPs of a node.
+```ini
+[nodes.g1]
+[nodes.g1.cpus]
+TDP = 180
+[nodes.g1.gpus]
+TDP = 400
 ```
