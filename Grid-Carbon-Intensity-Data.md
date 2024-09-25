@@ -1,7 +1,6 @@
-# Grid Carbon Intensity Data 🚧
 This section will provide you with what you need to know when using Squirrel with InfluxDB.
 
-## Getting started
+# Getting started
 Set up an InfluxDB instance. You can either check [their website](https://www.influxdata.com/get-influxdb/) or use a [docker container](https://docs.influxdata.com/influxdb/v2/install/use-docker-compose/). When you set up your InfluxDB instance, you will be asked to name your organization. You can choose any name here. Once the setup is complete, create a bucket called `squirrel`.
 
 Please also set up a free API token for [Electricity Maps](https://www.electricitymaps.com/get-our-data).
@@ -9,7 +8,7 @@ Please also set up a free API token for [Electricity Maps](https://www.electrici
 > [!IMPORTANT]  
 > Always ensure that `config/squirrel.ini` is up to date!
 
-## Persist historical GCI data
+# Persist historical GCI data
 Now, we will use InfluxDB and [Telegraf](https://docs.influxdata.com/telegraf/v1/) to get hourly lifecycle grid carbon intensity data from Electricity Maps. Feel free to check [this official blogpost](https://www.influxdata.com/blog/running-influxdb-2-0-and-telegraf-using-docker/) for running InfluxDB and Telegraf using Docker.
 
 Here is a template for the Telegraf configuration. Please replace `<your-(...)>` accordingly.
@@ -160,5 +159,5 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
   json_time_format = "2006-01-02T15:04:05Z07:00"
 ```
 
-## Forecast GCI data
-To be documented.
+# Forecast GCI data
+Busy squirrels will add more information here soon 🚧
