@@ -9,7 +9,15 @@ Please also set up a free API token for [Electricity Maps](https://www.electrici
 > Always ensure that `config/squirrel.ini` is up to date!
 
 # Persist historical GCI data
-Now, we will use InfluxDB and [Telegraf](https://docs.influxdata.com/telegraf/v1/) to get hourly lifecycle grid carbon intensity data from Electricity Maps. Feel free to check [this official blogpost](https://www.influxdata.com/blog/running-influxdb-2-0-and-telegraf-using-docker/) for running InfluxDB and Telegraf using Docker.
+We will use InfluxDB to store lifecycle grid carbon intensity data from Electricity Maps.
+
+## Load data portal downloads
+Electricity Maps also provides hourly data from previous years for free. Their [data portal](https://www.electricitymaps.com/data-portal) contains data for all available energy zones.
+
+Once you downloaded the data, you can use the `python -m cli electricitymaps ingest-history <path-to-downloaded-csv>` command of Squirrel's Typer interface to load the data into InfluxDB.
+
+## Persist real-time data
+Now, we will use [Telegraf](https://docs.influxdata.com/telegraf/v1/) to get hourly lifecycle grid carbon intensity data from Electricity Maps and store them in InfluxDB. Feel free to check [this official blogpost](https://www.influxdata.com/blog/running-influxdb-2-0-and-telegraf-using-docker/) for running InfluxDB and Telegraf using Docker.
 
 Here is a template for the Telegraf configuration. Please replace `<your-(...)>` accordingly.
 
@@ -24,7 +32,7 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
 
   ## Telegraf will send metrics to outputs in batches of at most
   ## metric_batch_size metrics.
-  ## This controls the size of writes that Telegraf sends to output plugins.
+  ## This controls the size of writes Telegraf sends to output plugins.
   metric_batch_size = 10
 
   ## Maximum number of unwritten metrics per output.  Increasing this value
@@ -159,10 +167,5 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
   json_time_format = "2006-01-02T15:04:05Z07:00"
 ```
 
-## Load data portal downloads
-Electricity Maps also provides hourly data from previous years for free. Their [data portal](https://www.electricitymaps.com/data-portal) contains data for all available energy zones.
-
-Once you downloaded the data, you can use the `python -m cli electricitymaps ingest-history` command of Squirrel's Typer interface to load the data into InfluxDB.
-
 # Forecast GCI data
-Busy squirrels will add more information here soon 🚧
+You can use the stored historical data to write forecasted data into InfluxDB. The `scripts/analysis/forecast_range_to_influx.py` file is a script that uses historical data from 2023 to calculate and persist the built-in forecast for the whole year. In the same way, you can write your own forecasted data.
