@@ -8,7 +8,7 @@ Please also set up a free API token for [Electricity Maps](https://www.electrici
 > [!IMPORTANT]  
 > Always ensure that `config/squirrel.ini` is up to date!
 
-# Persist historical GCI data
+# Persist historical GCI data (mandatory)
 We will use InfluxDB to store lifecycle grid carbon intensity data from Electricity Maps.
 
 ## Data portal downloads
@@ -167,7 +167,7 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
   json_time_format = "2006-01-02T15:04:05Z07:00"
 ```
 
-# Persist forecasted data
+# Persist forecasted data (optional)
 You can use the stored historical data to write forecasted data into InfluxDB. While you can use the built-in scheduler, storing the forecast beforehand can speed up submitting jobs by 50%.
 
 ## Historical data
