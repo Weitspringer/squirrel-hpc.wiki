@@ -108,7 +108,7 @@ networks:
 
 ```
 
-You can setup multiple Telegraf instances for multiple energy zones.
+You can setup multiple Telegraf instances for [multiple energy zones](https://api.electricitymap.org/v3/zones).
 Here is a template for the Telegraf configuration file `telegraf.conf`:
 
 ```toml
