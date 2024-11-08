@@ -43,7 +43,7 @@ lookback_days = 2
 ## Locals
 Configures local paths. `viz_path` is the directory where Squirrel visualizations will be stored, and `schedule` is the path to the file where the scheduler state will be persisted. Please make sure that the parent directories exist.
 
-In `cluster_json`, you can provide a JSON containing the output of `scontrol show node --json`. This information will be used as Slurm cluster information. If you don't provide it, Squirrel will call the `scontrol show node --json` command by itself.
+In `cluster_json`, you can provide a JSON containing the output of `scontrol show node --json`. This information will be used as Slurm cluster information. The directory `src/sim/data` provides several exemplary Slurm cluster configurations. If you comment out the path, Squirrel calls the `scontrol show node --json` command itself.
 
 ```ini
 [local]
@@ -54,8 +54,8 @@ cluster_json = src/sim/data/3-node-cluster.json
 ```
 
 # Slurm Cluster 🖥️
-To create the configuration, copy `config/cluster_info_template.ini`and paste it as `cluster_info.ini` in the same directory.
-The default values are for the simulations. You can adjust `cluster_info.ini` at will, depending on your needs.
+To create the configuration, copy `config/cluster_info_template.cfg`and paste it as `cluster_info.cfg` in the same directory.
+The default values are for the simulations. You can adjust `cluster_info.cfg` at will, depending on your needs.
 
 ## Add Node Information
 The `nodes` section contains all node-related information.
@@ -70,6 +70,9 @@ TDP = 180
 [nodes.g1.gpus]
 TDP = 400
 ```
+
+## Examples
+The directory `src/sim/data` provides several configuration examples for the exemplary Slurm cluster configurations.
 
 > [!TIP]
 > Slurm's `scontrol show node --json` command provides a JSON output where you can see the hostname of each node.
