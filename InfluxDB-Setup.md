@@ -242,9 +242,7 @@ Here is a template for the Telegraf configuration file `telegraf.conf`:
 # Read formatted metrics from one or more HTTP endpoints
 [[inputs.http]]
   ## One or more URLs from which to read formatted metrics
-  urls = [
-    "https://api.electricitymap.org/v3/carbon-intensity/history?zone=de"
-  ]
+  urls = ["${EMAPS_URL}"]
   headers = {"auth-token" = "${EMAPS_TOKEN}"}
   data_format = "json"
   name_override = "electricity_maps"
