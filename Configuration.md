@@ -53,7 +53,7 @@ schedule = schedule.csv
 cluster_json = src/sim/data/3-node-cluster.json
 ```
 
-# Slurm Cluster 🖥️
+# Slurm Cluster Metainformation 🖥️
 To create the configuration, copy `config/cluster_info_template.cfg`and paste it as `cluster_info.cfg` in the same directory.
 The default values are for the simulations. You can adjust `cluster_info.cfg` at will, depending on your needs.
 
