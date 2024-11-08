@@ -40,7 +40,7 @@ forecast_days = 1
 lookback_days = 2
 ```
 
-## Locals
+## Paths and Slurm Cluster
 Configures local paths. `viz_path` is the directory where Squirrel visualizations will be stored, and `schedule` is the path to the file where the scheduler state will be persisted. Please make sure that the parent directories exist.
 
 In `cluster_json`, you can provide a JSON containing the output of `scontrol show node --json`. This information will be used as Slurm cluster information. The directory `src/sim/data` provides several exemplary Slurm cluster configurations. If you comment out the path, Squirrel calls the `scontrol show node --json` command itself.
