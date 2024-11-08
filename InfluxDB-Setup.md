@@ -115,7 +115,7 @@ Here is a template for the Telegraf configuration file `telegraf.conf`:
 # Configuration for telegraf agent
 [agent]
   ## Default data collection interval for all inputs
-  interval = "15m"
+  interval = "10s"
   ## Rounds collection interval to 'interval'
   ## ie, if interval="10s" then always collect on :00, :10, :20, etc.
   round_interval = true
@@ -157,11 +157,6 @@ Here is a template for the Telegraf configuration file `telegraf.conf`:
   # debug = false
   ## Log only error level messages.
   quiet = false
-
-  ## Log target controls the destination for logs and can be one of "file",
-  ## "stderr" or, on Windows, "eventlog".  When set to "file", the output file
-  ## is determined by the "logfile" setting.
-  logtarget = "file"
 
   ## Name of the file to be logged to when using the "file" logtarget.  If set to
   ## the empty string then logs are written to stderr.
@@ -256,7 +251,7 @@ Here is a template for the Telegraf configuration file `telegraf.conf`:
 
 ```
 
-By default, this configuration instructs Telegraf to query the Electricity Maps API every 15 minutes. You can change the interval for testing purposes. The result will be written into your bucket as "electricity_maps" measurements.
+This configuration instructs Telegraf to query the Electricity Maps API every 15 minutes by default. You can change the interval for testing purposes. The result will be written into your bucket as "electricity_maps" measurements.
 
 # Persist forecasted grid carbon intensity data
 You can use the stored historical data to write forecasted GCI data into InfluxDB. While you can use the built-in scheduler, storing the forecast beforehand can speed up submitting jobs by 50%.
