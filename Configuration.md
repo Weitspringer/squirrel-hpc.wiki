@@ -49,7 +49,7 @@ In `cluster_json`, you can provide a JSON containing the output of `scontrol sho
 [local]
 viz_path = viz
 schedule = schedule.csv
-; Comment out cluster_json if you have access to `sinfo --json`
+; Comment out cluster_json if you have access to `scontrol show node --json`
 cluster_json = src/sim/data/3-node-cluster.json
 ```
 
