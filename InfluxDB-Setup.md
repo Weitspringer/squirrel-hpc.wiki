@@ -60,6 +60,7 @@ Now, we will use [Telegraf](https://docs.influxdata.com/telegraf/v1/) to get hou
 
 Please set up a free API token for [Electricity Maps](https://www.electricitymaps.com/get-our-data).
 
+You can setup multiple Telegraf instances for [multiple energy zones](https://api.electricitymap.org/v3/zones).
 We use the following `docker-compose.yaml` (replace values respectively):
 ```yaml
 version: '3'
@@ -108,8 +109,7 @@ networks:
 
 ```
 
-You can setup multiple Telegraf instances for [multiple energy zones](https://api.electricitymap.org/v3/zones).
-Here is a template for the Telegraf configuration file `telegraf.conf`:
+Here is a template for the Telegraf configuration file `telegraf.conf`. This configuration instructs Telegraf to query the Electricity Maps API every 15 minutes by default. You can change the interval for testing purposes. The result will be written into your bucket as "electricity_maps" measurements.
 
 ```toml
 # Configuration for telegraf agent
@@ -250,8 +250,6 @@ Here is a template for the Telegraf configuration file `telegraf.conf`:
   json_time_format = "2006-01-02T15:04:05Z07:00"
 
 ```
-
-This configuration instructs Telegraf to query the Electricity Maps API every 15 minutes by default. You can change the interval for testing purposes. The result will be written into your bucket as "electricity_maps" measurements.
 
 # Persist forecasted grid carbon intensity data
 You can use the stored historical data to write forecasted GCI data into InfluxDB. While you can use the built-in scheduler, storing the forecast beforehand can speed up submitting jobs by 50%.
