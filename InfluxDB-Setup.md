@@ -60,7 +60,7 @@ Now, we will use [Telegraf](https://docs.influxdata.com/telegraf/v1/) to get hou
 
 Please set up a free API token for [Electricity Maps](https://www.electricitymaps.com/get-our-data).
 
-We use the following `docker-compose.yaml`:
+We use the following `docker-compose.yaml` (replace values respectively):
 ```yaml
 version: '3'
 
@@ -90,11 +90,11 @@ services:
       - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
     environment:
       - INFLUX_URL=http://influxdb:8086
-      - INFLUX_TOKEN=<influx-token-from-setup>
+      - INFLUX_TOKEN=<influx-api-token>
       - INFLUX_ORG=<your-org>
       - INFLUX_BUCKET=<your-bucket>
       - EMAPS_TOKEN=<electricity-maps-api-token>
-      - EMAPS_URL=https://api.electricitymap.org/v3/carbon-intensity/history?zone=<your-zone>
+      - EMAPS_URL=https://api.electricitymap.org/v3/carbon-intensity/history?zone=<your-energy-zone>
     networks:
       - squirrel
 
@@ -105,6 +105,7 @@ volumes:
 networks:
   squirrel:
     driver: bridge
+
 ```
 
 You can setup multiple Telegraf instances for multiple energy zones.
@@ -252,6 +253,7 @@ Here is a template for the Telegraf configuration file `telegraf.conf`:
   tag_keys = ["zone", "emissionFactorType"]
   json_time_key = "datetime"
   json_time_format = "2006-01-02T15:04:05Z07:00"
+
 ```
 
 By default, this configuration instructs Telegraf to query the Electricity Maps API every 15 minutes. You can change the interval for testing purposes. The result will be written into your bucket as "electricity_maps" measurements.
