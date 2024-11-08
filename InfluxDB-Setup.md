@@ -1,25 +1,112 @@
 This section will provide you with what you need to know when using Squirrel with InfluxDB.
 
 # Getting started
-Set up an InfluxDB instance. You can either check [their website](https://www.influxdata.com/get-influxdb/) or use a [docker container](https://docs.influxdata.com/influxdb/v2/install/use-docker-compose/). When you set up your InfluxDB instance, you will be asked to name your organization. You can choose any name here. Once the setup is complete, create a bucket called `squirrel`.
+To get started, we need to set up an InfluxDB instance. We provide a local docker-compose setup, which will be used in this tutorial. But you can also use any InfluxDB setup.
 
-Please also set up a free API token for [Electricity Maps](https://www.electricitymaps.com/get-our-data).
+1. Create a `docker-compose.yaml` file.
+2. Insert the following content:
+
+```yaml
+version: '3'
+
+services:
+  influxdb:
+    image: influxdb:2
+    container_name: influxdb
+    hostname: influxdb
+    volumes:
+      - type: volume
+        source: influxdb2-data
+        target: /var/lib/influxdb2
+      - type: volume
+        source: influxdb2-config
+        target: /etc/influxdb2
+    ports:
+      - "8086:8086"
+    networks:
+      - squirrel
+
+volumes:
+  influxdb2-data:
+  influxdb2-config:
+
+networks:
+  squirrel:
+    driver: bridge
+```
+
+3. Execute `docker compose up -d`.
+4. In your browser, go to `localhost:8086`.
+
+You are asked to set up your InfluxDB instance. Name your user, choose a password, name the organization, and create a bucket. You can select anything here, but we recommend creating a bucket called `squirrel`.
 
 > [!IMPORTANT]  
-> Always ensure that `config/squirrel.ini` is up to date!
+> Always ensure that `config/squirrel.cfg` is up to date!
+>
+> Copy the API token after the setup step, as you might need it later on.
 
-# Persist historical GCI data (mandatory)
-We will use InfluxDB to store lifecycle grid carbon intensity data from Electricity Maps.
+![grafik](https://github.com/user-attachments/assets/c5eb0118-0269-41e0-a415-6cea7b2edd8b)
+
+# Persist historical grid carbon intensity data
+We will use InfluxDB to store lifecycle grid carbon intensity (GCI) data from Electricity Maps.
 
 ## Data portal downloads
 Electricity Maps also provides hourly data from previous years for free. Their [data portal](https://www.electricitymaps.com/data-portal) contains data for all available energy zones.
 
 Once you downloaded the data, you can use the `python -m cli electricitymaps ingest-history <path-to-downloaded-csv>` command of Squirrel's Typer interface to load the data into InfluxDB.
 
-## Real-time data
+## The last 24 hours
 Now, we will use [Telegraf](https://docs.influxdata.com/telegraf/v1/) to get hourly lifecycle grid carbon intensity data from Electricity Maps and store them in InfluxDB. Feel free to check [this official blogpost](https://www.influxdata.com/blog/running-influxdb-2-0-and-telegraf-using-docker/) for running InfluxDB and Telegraf using Docker.
 
-Here is a template for the Telegraf configuration. Please replace `<your-(...)>` accordingly.
+Please set up a free API token for [Electricity Maps](https://www.electricitymaps.com/get-our-data).
+
+We use the following `docker-compose.yaml`:
+```yaml
+version: '3'
+
+services:
+  influxdb:
+    image: influxdb:2
+    container_name: influxdb
+    hostname: influxdb
+    volumes:
+      - type: volume
+        source: influxdb2-data
+        target: /var/lib/influxdb2
+      - type: volume
+        source: influxdb2-config
+        target: /etc/influxdb2
+    ports:
+      - "8086:8086"
+    networks:
+      - squirrel
+  telegraf:
+    image: telegraf:latest
+    container_name: telegraf
+    depends_on:
+      - influxdb
+    volumes:
+      # Mount for telegraf config
+      - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
+    environment:
+      - INFLUX_URL=http://influxdb:8086
+      - INFLUX_TOKEN=<influx-token-from-setup>
+      - INFLUX_ORG=<your-org>
+      - INFLUX_BUCKET=<your-bucket>
+      - EMAPS_TOKEN=<electricity-maps-api-token>
+    networks:
+      - squirrel
+
+volumes:
+  influxdb2-data:
+  influxdb2-config:
+
+networks:
+  squirrel:
+    driver: bridge
+```
+
+Here is a template for the Telegraf configuration file `telegraf.conf`:
 
 ```toml
 # Configuration for telegraf agent
@@ -32,13 +119,13 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
 
   ## Telegraf will send metrics to outputs in batches of at most
   ## metric_batch_size metrics.
-  ## This controls the size of writes Telegraf sends to output plugins.
-  metric_batch_size = 10
+  ## This controls the size of writes that Telegraf sends to output plugins.
+  metric_batch_size = 100
 
   ## Maximum number of unwritten metrics per output.  Increasing this value
   ## allows for longer periods of output downtime without dropping metrics at the
   ## cost of higher maximum memory usage.
-  metric_buffer_limit = 10
+  metric_buffer_limit = 100
 
   ## Collection jitter is used to jitter the collection by a random amount.
   ## Each plugin will sleep for a random time within jitter before collecting.
@@ -95,7 +182,7 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
   # log_with_timezone = ""
 
   ## Override default hostname, if empty use os.Hostname()
-  hostname = "<your-telegraph-hostname>"
+  hostname = "telegraf"
   ## If set to true, do no set the "host" tag in the telegraf agent.
   omit_hostname = false
 
@@ -105,16 +192,16 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
   ## Multiple URLs can be specified for a single cluster, only ONE of the
   ## urls will be written to each interval.
   ##   ex: urls = ["https://us-west-2-1.aws.cloud2.influxdata.com"]
-  urls = ["http://<your-influxdb-host>:8086"]
+  urls = ["${INFLUX_URL}"]
 
   ## Token for authentication.
-  token = "<your-influxdb-token>"
+  token = "${INFLUX_TOKEN}"
 
   ## Organization is the name of the organization you wish to write to; must exist.
-  organization = "<your-organization>"
+  organization = "${INFLUX_ORG}"
 
   ## Destination bucket to write into.
-  bucket = "squirrel"
+  bucket = "${INFLUX_BUCKET}"
 
   ## The value of this tag will be used to determine the bucket.  If this
   ## tag is not set the 'bucket' option is used as the default.
@@ -154,9 +241,9 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
 [[inputs.http]]
   ## One or more URLs from which to read formatted metrics
   urls = [
-    "https://api.electricitymap.org/v3/carbon-intensity/history?zone=<your-energy-zone>"
+    "https://api.electricitymap.org/v3/carbon-intensity/history?zone=de"
   ]
-  headers = {"auth-token" = "<your-electricitymaps-api-token"}
+  headers = {"auth-token" = "${EMAPS_TOKEN}"}
   data_format = "json"
   name_override = "electricity_maps"
   tagexclude = ["url", "host"]
@@ -165,13 +252,21 @@ Here is a template for the Telegraf configuration. Please replace `<your-(...)>`
   tag_keys = ["zone", "emissionFactorType"]
   json_time_key = "datetime"
   json_time_format = "2006-01-02T15:04:05Z07:00"
+
 ```
 
-# Persist forecasted data (optional)
-You can use the stored historical data to write forecasted data into InfluxDB. While you can use the built-in scheduler, storing the forecast beforehand can speed up submitting jobs by 50%.
+# Persist forecasted grid carbon intensity data
+You can use the stored historical data to write forecasted GCI data into InfluxDB. While you can use the built-in scheduler, storing the forecast beforehand can speed up submitting jobs by 50%.
 
-## Historical data
-The `scripts/analysis/forecast_range_to_influx.py` file is a script that uses historical data from 2023 to calculate and persist the built-in forecast for the whole year. In the same way, you can write your own forecasted data.
+## Range forecast
+For calculating forecasts on a range of data in the past, you can use the following command:
+```sh
+python -m cli forecast range-to-influx --help
+```
 
-## Real-time data
-The `scripts/forecast_to_influx.py` file can be executed regularly, e.g. with a cronjob, to store forecasts using the built-in forecasting.
+## Current forecast
+For calculating the forecast for the next hours (as configured in `config/squirrel.cfg`), use:
+```sh
+python -m cli forecast to-influx --help
+```
+The command can be executed regularly, e.g. with a cronjob, to consecutively store forecasts using the built-in forecasting.
