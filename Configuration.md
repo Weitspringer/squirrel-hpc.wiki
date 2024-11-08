@@ -59,6 +59,9 @@ The default values are for the simulations. You can adjust `cluster_info.cfg` at
 
 ## Add Node Information
 The `nodes` section contains all node-related information.
+> [!TIP]
+> Slurm's `scontrol show node --json` command provides a JSON output where you can see the hostname of each node.
+> See [documentation](https://slurm.schedmd.com/scontrol.html)
 
 Subsections for Specific Nodes:
 * Each node is identified by its hostname (e.g., c1, c12, c2, g1), which are used as subsections of `nodes` (e.g., `nodes.c1`).
@@ -73,7 +76,3 @@ TDP = 400
 
 ## Examples
 The directory `src/sim/data` provides several configuration examples for the exemplary Slurm cluster configurations.
-
-> [!TIP]
-> Slurm's `scontrol show node --json` command provides a JSON output where you can see the hostname of each node.
-> See [documentation](https://slurm.schedmd.com/scontrol.html)
