@@ -94,6 +94,7 @@ services:
       - INFLUX_ORG=<your-org>
       - INFLUX_BUCKET=<your-bucket>
       - EMAPS_TOKEN=<electricity-maps-api-token>
+      - EMAPS_URL=https://api.electricitymap.org/v3/carbon-intensity/history?zone=<your-zone>
     networks:
       - squirrel
 
@@ -106,6 +107,7 @@ networks:
     driver: bridge
 ```
 
+You can setup multiple Telegraf instances for multiple energy zones.
 Here is a template for the Telegraf configuration file `telegraf.conf`:
 
 ```toml
@@ -252,8 +254,9 @@ Here is a template for the Telegraf configuration file `telegraf.conf`:
   tag_keys = ["zone", "emissionFactorType"]
   json_time_key = "datetime"
   json_time_format = "2006-01-02T15:04:05Z07:00"
-
 ```
+
+By default, this configuration instructs Telegraf to query the Electricity Maps API every 15 minutes. You can change the interval for testing purposes. The result will be written into your bucket as "electricity_maps" measurements.
 
 # Persist forecasted grid carbon intensity data
 You can use the stored historical data to write forecasted GCI data into InfluxDB. While you can use the built-in scheduler, storing the forecast beforehand can speed up submitting jobs by 50%.
